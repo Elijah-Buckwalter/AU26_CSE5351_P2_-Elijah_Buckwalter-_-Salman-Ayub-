@@ -191,8 +191,6 @@ def process_file(option, key_file, input_file):
     with open(input_file, 'r') as inf, open(output_file, 'w') as outf:
         for line in inf:
             line_hex = line.strip()
-            if not line_hex:
-                continue
             if len(line_hex) < 32:
                 line_hex = line_hex.ljust(32, '0')
             elif len(line_hex) > 32:
