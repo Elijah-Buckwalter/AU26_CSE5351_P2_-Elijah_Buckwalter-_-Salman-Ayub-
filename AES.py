@@ -88,12 +88,11 @@ def mix_columns(state):
 
 def multiply(b, mult):
     res = 0
-    for i in range(4):
-        if (mult & (1 << i)):
-            term = b
-            for _ in range(i):
-                term = xtime(term)
-            res ^= term
+    for _ in range(8):
+        if mult & 1:
+            res ^= b
+        b = xtime(b)
+        mult >>= 1
     return res
 
 def inv_mix_single_column(column):
