@@ -64,9 +64,11 @@ def inv_shift_rows(state):
         state[i] = state[i][-i:] + state[i][:-i]
     return state
 
-#NOTE: I think i did this right but tbh im not 100% confident on it its the Galois Field math so we should double check this
 def xtime(b):
-    return ((b << 1) ^ 0x1b) & 0xff if (b & 0x80) else (b << 1) & 0xff
+    if b & 0x80:
+        return ((b << 1) ^ 0x1b) & 0xff
+    else:
+        return (b << 1) & 0xff
  
 def mix_single_column(column):
     a0, a1, a2, a3 = column
