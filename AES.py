@@ -117,21 +117,30 @@ def add_round_key(state, round_key):
             state[i][j] ^= round_key[i][j]
     return state
 
-def key_expansion(key):
-    key_bytes = [int(key[i:i+2], 16) for i in range(0, 32, 2)]
-    words = [key_bytes[4*i : 4*i+4] for i in range(4)]
-    
-    for i in range(4, 44):
+def rot_word(word):
+    return word[1:] + word[:1]
+
+def sub_word(word):
+    return [SBOX[b] for b in word]
+
+def key_expansion(key, Nk, Nr):
+    key_bytes = [int(key[i:i+2], 16) for i in range(0, 8 * Nk, 2)]
+    words = [key_bytes[4*i : 4*i+4] for i in range(Nk)]
+    total_words = 4 * (Nr + 1)
+
+    for i in range(Nk, total_words):
         temp = list(words[i-1])
-        if i % 4 == 0:
-            temp = temp[1:] + temp[:1]
-            temp = [SBOX[b] for b in temp]
-            temp[0] ^= RCON[(i // 4) - 1]
-        new_word = [words[i-4][j] ^ temp[j] for j in range(4)]
+        if i % Nk == 0:
+            temp = rot_word(temp)
+            temp = sub_word(temp)
+            temp[0] ^= RCON[(i // Nk) - 1]
+        elif Nk > 6 and i % Nk == 4:
+            temp = sub_word(temp)
+        new_word = [words[i-Nk][j] ^ temp[j] for j in range(4)]
         words.append(new_word)
-        
+
     round_keys = []
-    for r in range(11):
+    for r in range(Nr + 1):
         rk = [[0] * 4 for _ in range(4)]
         for col in range(4):
             word = words[4*r + col]
@@ -140,30 +149,30 @@ def key_expansion(key):
         round_keys.append(rk)
     return round_keys
 
-def encrypt_block(block, round_keys):
+def encrypt_block(block, round_keys, Nr):
     state = [row[:] for row in block]
     state = add_round_key(state, round_keys[0])
-    for i in range(1, 10):
+    for i in range(1, Nr):
         state = sub_bytes(state)
         state = shift_rows(state)
         state = mix_columns(state)
-        state = add_round_key(state, round_keys[i]) 
+        state = add_round_key(state, round_keys[i])
     state = sub_bytes(state)
     state = shift_rows(state)
-    state = add_round_key(state, round_keys[10])
+    state = add_round_key(state, round_keys[Nr])
     return state
 
-def decrypt_block(block, round_keys):
+def decrypt_block(block, round_keys, Nr):
     state = [row[:] for row in block]
-    state = add_round_key(state, round_keys[10])
+    state = add_round_key(state, round_keys[Nr])
     state = inv_shift_rows(state)
     state = inv_sub_bytes(state)
-    for i in range(9, 0, -1):
+    for i in range(Nr - 1, 0, -1):
         state = add_round_key(state, round_keys[i])
         state = inv_mix_columns(state)
         state = inv_shift_rows(state)
         state = inv_sub_bytes(state)
-    state = add_round_key(state, round_keys[0])
+    state = add_round_key(state, round_keys[0]) 
     return state
 
 def hex_to_state(hex_str):
@@ -182,11 +191,28 @@ def state_to_hex(state):
             hex_chars.append(f"{state[row][col]:02x}")
     return "".join(hex_chars)
 
-def process_file(option, key_file, input_file):
+def process_file(option, key_file, input_file, key_size=128):
+    if key_size == 128:
+        Nk = 4
+        Nr = 10
+    elif key_size == 192:
+        Nk = 6
+        Nr = 12
+    elif key_size == 256:
+        Nk = 8
+        Nr = 14
+    else:
+        raise ValueError("Invalid key size. Must be 128, 192, or 256.")
+
     with open(key_file, 'r') as kf:
         key_hex = kf.read().strip()
-    
-    round_keys = key_expansion(key_hex)
+
+    # tiny debug addition i did for testing the bonus section since i keep forgetting to change the key file like a bafoon
+    expected_length = key_size // 4
+    if len(key_hex) != expected_length:
+        raise ValueError(f"AES-{key_size} requires a key with {expected_length} hex characters.")
+        
+    round_keys = key_expansion(key_hex, Nk, Nr)
     output_file = input_file + (".enc" if option == 'e' else ".dec")
     
     with open(input_file, 'r') as inf, open(output_file, 'w') as outf:
@@ -199,10 +225,10 @@ def process_file(option, key_file, input_file):
                 
             block = hex_to_state(line_hex)
             if option == 'e':
-                res_state = encrypt_block(block, round_keys)
+                res_state = encrypt_block(block, round_keys, Nr)
             else:
-                res_state = decrypt_block(block, round_keys)
-                
+                res_state = decrypt_block(block, round_keys, Nr)
+
             res_hex = state_to_hex(res_state)
             outf.write(res_hex + '\n')
 
@@ -212,3 +238,10 @@ if __name__ == "__main__":
         key_file = sys.argv[2]
         input_file = sys.argv[3]
         process_file(option, key_file, input_file)
+
+    elif len(sys.argv) == 5:
+        option = sys.argv[1]
+        key_file = sys.argv[2]
+        input_file = sys.argv[3]
+        key_size = int(sys.argv[4])
+        process_file(option, key_file, input_file, key_size)
