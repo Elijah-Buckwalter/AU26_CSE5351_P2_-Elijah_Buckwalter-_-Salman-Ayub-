@@ -1,104 +1,50 @@
-# OSU CSE5351 - PROGRAMMING ASSIGNMENT 2 - AU26 - ELIJAH BUCKWALTER AND SALMAN AYUB 
+## OSU CSE5351 - PROGRAMMING ASSIGNMENT 2 - AU26
+Elijah Buckwalter and Salman Ayub
 
-```markdown
-## Bonus
+
+### BONUS
 
 The AES-128/192/256 bonus has been implemented.
 
-The program supports:
+Supported key sizes:
+AES-128
+AES-192
+AES-256
 
-- AES-128
-- AES-192
-- AES-256
+You can select the AES version with an additional command-line parameter.
+The original AES-128 command format from the assignment is still supported. If no key-size parameter is given, the program defaults to AES-128.
 
-You can select AES version by specifying with an additional command-line parameter (specified in the later section)
-The original AES-128 command format specified in the assignment guidelines is still supported, as the program defaults to AES-128.
 
-## Running the Program
+### RUNNING THE PROGRAM
 
-### AES-128 default format
+AES-128 default:
+Encryption: py AES.py e keyFile inputFile
+Decryption: py AES.py d keyFile inputFile.enc
 
-Encryption:
+AES-128 explicit:
+Encryption: py AES.py e keyFile inputFile 128
+Decryption: py AES.py d keyFile inputFile.enc 128
 
-```bash
-py AES.py e keyFile inputFile
-```
+AES-192:
+Encryption: py AES.py e keyFile inputFile 192
+Decryption: py AES.py d keyFile inputFile.enc 192
+(The AES-192 key file must contain 48 hexadecimal characters.)
 
-Decryption:
+AES-256:
+Encryption: py AES.py e keyFile inputFile 256
+Decryption: py AES.py d keyFile inputFile.enc 256
+(The AES-256 key file must contain 64 hexadecimal characters.)
 
-```bash
-py AES.py d keyFile inputFile.enc
-```
 
-### AES-128 with explicit key-size parameter
+### OUTPUT FILES
 
-Encryption:
+Encryption creates: inputFile.enc
+Decryption creates: inputFile.enc.dec
 
-```bash
-py AES.py e keyFile inputFile 128
-```
 
-Decryption:
+### INPUT/PLAINTEXT FORMAT
 
-```bash
-py AES.py d keyFile inputFile.enc 128
-```
-
-### AES-192
-
-Encryption:
-
-```bash
-py AES.py e keyFile inputFile 192
-```
-
-Decryption:
-
-```bash
-py AES.py d keyFile inputFile.enc 192
-```
-
-The AES-192 key file must contain 48 hexadecimal characters.
-
-### AES-256
-
-Encryption:
-
-```bash
-py AES.py e keyFile inputFile 256
-```
-
-Decryption:
-
-```bash
-py AES.py d keyFile inputFile.enc 256
-```
-
-The AES-256 key file must contain 64 hexadecimal characters.
-
-## Output Files
-
-For encryption, the program creates:
-
-```text
-inputFile.enc
-```
-
-For decryption, the program appends `.dec` to the input filename. For example:
-
-```text
-inputFile.enc.dec
-```
-
-## Input Format
-
-The input file contains hexadecimal plaintext or ciphertext blocks.
-
-Each line represents one 128-bit AES block and should contain 32 hexadecimal characters.
-
-If a line contains fewer than 32 hexadecimal characters, zeros are appended to the right.
-
-If a line contains more than 32 hexadecimal characters, only the first 32 characters are used.
-
-Input is not case sensitive, all uppercase letters in the plaintext will become lowercase when encrypted and decrypted.
-```
+Each input line represents one 128-bit AES block and should contain 32 hexadecimal characters.
+If a line has fewer than 32 hexadecimal characters, zeros are added to the right.
+If a line has more than 32 hexadecimal characters, only the first 32 characters are used.
+Uppercase and lowercase hexadecimal input are both supported.
