@@ -1,4 +1,4 @@
-import sys
+import sys # this lib has nothing do with AES, just allows us to read command line arguments
 
 SBOX = [
     0x63, 0x7c, 0x77, 0x7b, 0xf2, 0x6b, 0x6f, 0xc5, 0x30, 0x01, 0x67, 0x2b, 0xfe, 0xd7, 0xab, 0x76,
@@ -191,7 +191,14 @@ def state_to_hex(state):
             hex_chars.append(f"{state[row][col]:02x}")
     return "".join(hex_chars)
 
-def process_file(option, key_file, input_file, key_size=128):
+def xor_states(state1, state2):
+    result = [[0] * 4 for _ in range(4)]
+    for row in range(4):
+        for col in range(4):
+            result[row][col] = state1[row][col] ^ state2[row][col]
+    return result
+
+def process_file(option, key_file, input_file, key_size=128, mode='ecb'):
     if key_size == 128:
         Nk = 4
         Nr = 10
@@ -211,10 +218,12 @@ def process_file(option, key_file, input_file, key_size=128):
     expected_length = key_size // 4
     if len(key_hex) != expected_length:
         raise ValueError(f"AES-{key_size} requires a key with {expected_length} hex characters.")
-        
+
     round_keys = key_expansion(key_hex, Nk, Nr)
     output_file = input_file + (".enc" if option == 'e' else ".dec")
-    
+
+    previous_block = hex_to_state("0" * 32)
+
     with open(input_file, 'r') as inf, open(output_file, 'w') as outf:
         for line in inf:
             line_hex = line.strip()
@@ -222,12 +231,25 @@ def process_file(option, key_file, input_file, key_size=128):
                 line_hex = line_hex.ljust(32, '0')
             elif len(line_hex) > 32:
                 line_hex = line_hex[:32]
-                
             block = hex_to_state(line_hex)
-            if option == 'e':
-                res_state = encrypt_block(block, round_keys, Nr)
+
+            if mode == 'ecb':
+                if option == 'e':
+                    res_state = encrypt_block(block, round_keys, Nr)
+                else:
+                    res_state = decrypt_block(block, round_keys, Nr)
+            elif mode == 'cbc':
+                if option == 'e':
+                    block = xor_states(block, previous_block)
+                    res_state = encrypt_block(block, round_keys, Nr)
+                    previous_block = [row[:] for row in res_state]
+                else:
+                    ciphertext_block = [row[:] for row in block]
+                    res_state = decrypt_block(block, round_keys, Nr)
+                    res_state = xor_states(res_state, previous_block)
+                    previous_block = ciphertext_block
             else:
-                res_state = decrypt_block(block, round_keys, Nr)
+                raise ValueError("Invalid mode. Must be 'ecb' or 'cbc'.")
 
             res_hex = state_to_hex(res_state)
             outf.write(res_hex + '\n')
@@ -245,3 +267,11 @@ if __name__ == "__main__":
         input_file = sys.argv[3]
         key_size = int(sys.argv[4])
         process_file(option, key_file, input_file, key_size)
+
+    elif len(sys.argv) == 6:
+        option = sys.argv[1]
+        key_file = sys.argv[2]
+        input_file = sys.argv[3]
+        key_size = int(sys.argv[4])
+        mode = sys.argv[5].lower()
+        process_file(option, key_file, input_file, key_size, mode)

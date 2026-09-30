@@ -4,47 +4,57 @@ Elijah Buckwalter and Salman Ayub
 
 ### BONUS
 
-The AES-128/192/256 bonus has been implemented.
+Both bonus features have been implemented:  
+AES key sizes:  
+AES-128  
+AES-192  
+AES-256  
 
-Supported key sizes:
-AES-128
-AES-192
-AES-256
+Block cipher modes:  
+ECB  
+CBC  
 
-You can select the AES version with an additional command-line parameter.
-The original AES-128 command format from the assignment is still supported. If no key-size parameter is given, the program defaults to AES-128.
+You can select the AES version and mode of encryption with an additional command-line parameter.  
+The program defaults to AES-128 and ECB if no additonal parameters are used, so the original AES-128 command from the assignment is still supported.  
+CBC mode requires the key size parameter to also be specified, and CBC uses a 128-bit all-zero initialization vector.  
 
 
 ### RUNNING THE PROGRAM
 
-AES-128 default:
-Encryption: py AES.py e keyFile inputFile
-Decryption: py AES.py d keyFile inputFile.enc
+Replace "keyFileName" and "inputFileName" with your respective files' actual names.  
 
-AES-128 explicit:
-Encryption: py AES.py e keyFile inputFile 128
-Decryption: py AES.py d keyFile inputFile.enc 128
+AES-128 default ECB:  
+Encryption: py AES.py e keyFileName inputFileName  
+Decryption: py AES.py d keyFileName inputFileName.enc  
 
-AES-192:
-Encryption: py AES.py e keyFile inputFile 192
-Decryption: py AES.py d keyFile inputFile.enc 192
-(The AES-192 key file must contain 48 hexadecimal characters.)
+AES-128 explicit ECB:  
+Encryption: py AES.py e keyFileName inputFileName 128  
+Decryption: py AES.py d keyFileName inputFileName.enc 128  
 
-AES-256:
-Encryption: py AES.py e keyFile inputFile 256
-Decryption: py AES.py d keyFile inputFile.enc 256
-(The AES-256 key file must contain 64 hexadecimal characters.)
+AES-192 ECB:  
+Encryption: py AES.py e keyFileName inputFileName 192  
+Decryption: py AES.py d keyFileName inputFileName.enc 192  
+
+AES-256 ECB:  
+Encryption: py AES.py e keyFileName inputFileName 256  
+Decryption: py AES.py d keyFileName inputFileName.enc 256  
+
+CBC mode:  
+Encryption: py AES.py e keyFileName inputFileName [key-size] cbc  
+Decryption: py AES.py d keyFileName inputFileName.enc [key-size] cbc  
+[key-size] MUST be specified as 128, 192, or 256.  
+You CANNOT use CBC mode without specifying the key size, as the program expects that argument to be filled.  
 
 
 ### OUTPUT FILES
 
-Encryption creates: inputFile.enc
-Decryption creates: inputFile.enc.dec
+Encryption creates: inputFile.enc  
+Decryption creates: inputFile.enc.dec  
 
 
 ### INPUT/PLAINTEXT FORMAT
 
-Each input line represents one 128-bit AES block and should contain 32 hexadecimal characters.
-If a line has fewer than 32 hexadecimal characters, zeros are added to the right.
-If a line has more than 32 hexadecimal characters, only the first 32 characters are used.
-Uppercase and lowercase hexadecimal input are both supported.
+Each input line represents one 128-bit AES block and should contain 32 hexadecimal characters.  
+If a line has fewer than 32 hexadecimal characters, zeros are added to the right.  
+If a line has more than 32 hexadecimal characters, only the first 32 characters are used.  
+Uppercase and lowercase hexadecimal input are both supported.  
