@@ -1,4 +1,5 @@
 import sys # this lib has nothing do with AES, just allows us to read command line arguments
+import secrets # asked dr duong about this library, he said we can use it but only for generating random numbers for the CBC initialization vector, so we do not use it for anything else but that
 
 SBOX = [
     0x63, 0x7c, 0x77, 0x7b, 0xf2, 0x6b, 0x6f, 0xc5, 0x30, 0x01, 0x67, 0x2b, 0xfe, 0xd7, 0xab, 0x76,
@@ -222,9 +223,19 @@ def process_file(option, key_file, input_file, key_size=128, mode='ecb'):
     round_keys = key_expansion(key_hex, Nk, Nr)
     output_file = input_file + (".enc" if option == 'e' else ".dec")
 
-    previous_block = hex_to_state("0" * 32)
-
     with open(input_file, 'r') as inf, open(output_file, 'w') as outf:
+
+        if mode == 'cbc':
+            if option == 'e':
+                iv_bytes = secrets.token_bytes(16)
+                iv_hex = "".join(f"{b:02x}" for b in iv_bytes)
+                previous_block = hex_to_state(iv_hex)
+                outf.write(iv_hex + '\n')
+
+            else:
+                iv_hex = inf.readline().strip()
+                previous_block = hex_to_state(iv_hex)
+
         for line in inf:
             line_hex = line.strip()
             if len(line_hex) < 32:

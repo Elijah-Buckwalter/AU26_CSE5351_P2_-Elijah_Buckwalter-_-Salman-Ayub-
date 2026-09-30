@@ -19,7 +19,7 @@ You can select the AES version and ECB/CBC with an additional command-line param
 
 The program defaults to AES-128 and ECB if no additonal parameters are used, so the original AES-128 command from the assignment is still supported.  
 
-CBC mode requires the key size parameter to also be specified, and CBC uses a 128-bit all-zero initialization vector.  
+CBC mode requires the key size parameter to also be specified. CBC uses a random initialization vector which is attached as the first line of the encrypted file (block 0 / c0).  
 
 
 ### RUNNING THE PROGRAM
