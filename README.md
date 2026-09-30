@@ -4,7 +4,8 @@ Elijah Buckwalter and Salman Ayub
 
 ### BONUS
 
-Both bonus features have been implemented:  
+Both bonus features have been implemented.  
+
 AES key sizes:  
 AES-128  
 AES-192  
@@ -14,8 +15,10 @@ Block cipher modes:
 ECB  
 CBC  
 
-You can select the AES version and mode of encryption with an additional command-line parameter.  
+You can select the AES version and ECB/CBC with an additional command-line parameter (specified in "running the program" section).  
+
 The program defaults to AES-128 and ECB if no additonal parameters are used, so the original AES-128 command from the assignment is still supported.  
+
 CBC mode requires the key size parameter to also be specified, and CBC uses a 128-bit all-zero initialization vector.  
 
 
@@ -48,8 +51,8 @@ You CANNOT use CBC mode without specifying the key size, as the program expects 
 
 ### OUTPUT FILES
 
-Encryption creates: inputFile.enc  
-Decryption creates: inputFile.enc.dec  
+Encryption creates: inputFileName.enc  
+Decryption creates: inputFileName.enc.dec  
 
 
 ### INPUT/PLAINTEXT FORMAT
